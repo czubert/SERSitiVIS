@@ -91,11 +91,15 @@ def processing_settings(columns, allow_each=True):
     """
     from vis_helpers.i18n import choice
 
-    settings = {'despike': None, 'baseline': None, 'smoothing': None}
+    settings = {'despike': None, 'despike_strength': None, 'baseline': None, 'smoothing': None}
 
     if st.checkbox(t('Remove spikes (cosmic rays)'), key='despike'):
-        settings['despike'] = st.slider(t('Spike threshold'), 3, 30, 10, key='spike_threshold',
-                                        help=t('In units of noise. Lower = more points treated as spikes.'))
+        strength = st.slider(t('Spike removal strength'), min(processing.SPIKE_STRENGTHS),
+                             max(processing.SPIKE_STRENGTHS), 5, key='spike_strength',
+                             help=t('Higher = more points treated as spikes. 1 removes only very strong spikes, '
+                                    '10 also small ones close to the noise.'))
+        settings['despike_strength'] = strength
+        settings['despike'] = processing.spike_threshold(strength)
 
     if st.checkbox(t('Baseline correction'), key='processed'):
         method = choice('selectbox', t('Baseline method'), list(BASELINE_LABELS), key='baseline_method',

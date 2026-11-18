@@ -110,13 +110,45 @@ def step_size(index):
     return float(np.median(np.abs(np.diff(np.asarray(index, dtype=float)))))
 
 
+SPIKE_STRENGTHS = range(1, 11)
+
+
+def spike_threshold(strength):
+    """
+    Spike removal strength 1-10 (higher = more points treated as spikes) -> threshold in units of noise SD:
+    1 -> 30 (only very strong spikes), 5 -> ~11, 10 -> 3 (also small spikes close to the noise)
+    """
+    return round(30 * 0.1 ** ((strength - 1) / 9), 1)
+
+
+def _runs(mask):
+    """(first, last) index of every run of True values"""
+    idx = np.flatnonzero(mask)
+    if not idx.size:
+        return []
+    return [(group[0], group[-1]) for group in np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)]
+
+
+def _spike_candidates(y, window, sigma, threshold):
+    """Points sticking out of the median filtered spectrum by > threshold x noise and > half the local signal"""
+    from scipy.signal import medfilt
+
+    smooth_y = medfilt(y, window)
+    residual = y - smooth_y
+    local_floor = pd.Series(smooth_y).rolling(31, min_periods=1, center=True).min().to_numpy()
+    return (residual / sigma > threshold) & (residual > 0.5 * (smooth_y - local_floor)), smooth_y
+
+
 def remove_spikes(df, threshold=7.0):
     """
-    Removes narrow positive spikes (cosmic rays).
-    A point is a spike when it sticks out of the 5-point median filtered spectrum by more than threshold x noise
-    (noise estimated robustly from point-to-point differences, as in Whitaker & Hayes 2018) AND by more than half
-    of the local signal height - so the tops of real, a few points wide Raman peaks are not touched.
-    Spike points are replaced by the median filtered values.
+    Removes narrow positive spikes (cosmic rays), in two passes:
+    1. Spikes 1-2 points wide: a point sticks out of the 5-point median filtered spectrum by more than
+       threshold x noise (noise estimated robustly from point-to-point differences, as in Whitaker & Hayes 2018)
+       AND by more than half of the local signal height - so the tops of real Raman peaks are not touched.
+    2. Spikes up to 3 points wide, which the 5-point median cannot remove: the same test with a 7-point median, and
+       only for box-shaped spikes - the points right next to them must be at the level of the surroundings
+       (below 1/4 of the spike height). A real peak, even only 3 points wide (FWHM), has shoulders and is kept.
+    Spike points (and one point on each side) are replaced by the median filtered values.
     :param threshold: in units of noise SD (lower = more aggressive)
     :return: (cleaned DataFrame, number of replaced points per spectrum)
     """
@@ -125,27 +157,36 @@ def remove_spikes(df, threshold=7.0):
     cleaned = df.astype(float).copy()
     removed = {}
     for col in cleaned.columns:
-        y = cleaned[col].to_numpy()
-        if len(y) < 10:
-            removed[col] = 0
-            continue
-        smooth_y = medfilt(y, 5)
-        residual = y - smooth_y
+        y = cleaned[col].to_numpy().copy()
+        n = len(y)
         # noise level from point-to-point differences (robust, MAD based)
         delta = np.diff(y)
-        sigma = 1.4826 * np.median(np.abs(delta - np.median(delta))) / np.sqrt(2)
+        sigma = 1.4826 * np.median(np.abs(delta - np.median(delta))) / np.sqrt(2) if n >= 10 else 0
         if sigma == 0:
             removed[col] = 0
             continue
-        z = residual / sigma
-        local_floor = pd.Series(smooth_y).rolling(31, min_periods=1, center=True).min().to_numpy()
-        spikes = (z > threshold) & (residual > 0.5 * (smooth_y - local_floor))
+        replaced = np.zeros(n, dtype=bool)
+
+        spikes, smooth_y = _spike_candidates(y, 5, sigma, threshold)
         spikes = spikes | np.roll(spikes, 1) | np.roll(spikes, -1)  # include the edges of the spike
         spikes[[0, -1]] = False
-        y = y.copy()
         y[spikes] = smooth_y[spikes]
+        replaced |= spikes
+
+        candidates, smooth_y = _spike_candidates(y, 7, sigma, threshold)
+        surroundings = medfilt(y, 15)
+        for first, last in _runs(candidates):
+            if last - first > 2 or first < 1 or last > n - 2:
+                continue
+            height = np.min(y[first:last + 1] - surroundings[first:last + 1])
+            edges = max(y[first - 1] - surroundings[first - 1], y[last + 1] - surroundings[last + 1])
+            if edges < 0.25 * height:
+                spike = slice(first - 1, last + 2)
+                y[spike] = smooth_y[spike]
+                replaced[spike] = True
+
         cleaned[col] = y
-        removed[col] = int(spikes.sum())
+        removed[col] = int(replaced.sum())
     return cleaned, removed
 
 

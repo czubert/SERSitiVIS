@@ -36,6 +36,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     reports, CSV download.
 
 ### 🧪 Processing
+- **Spike removal catches spikes 3 points wide.** Before, only spikes 1-2 points wide were removed: a box-shaped
+  cosmic ray 3 points wide and 5000 counts high stayed untouched at any setting, now ~1 % of it is left. Real peaks
+  only 3 points wide (FWHM), e.g. a 10 cm⁻¹ band at 3.2 cm⁻¹ per point, are still kept.
 - **Baseline under the peak switch above the spectrum** in RSD and EF: *SNIP* (default, the same as
   Visualisation), *Straight line under the peak* or *None (absolute height)*, with the SNIP half window next to it.
   The result is written on the chart and changes at once: *RSD = 12.3 %* on the RSD chart, *EF = 6.1e7* with the
@@ -47,6 +50,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   within ~5 %. The help text explains the rule: about twice the peak width (FWHM).
 
 ### 🎨 Interface
+- **Spike removal strength 1-10** instead of the threshold 3-30, which worked the other way round: the highest
+  threshold removed the least, so at 30 nothing seemed to happen. Now higher = more points treated as spikes.
+- **Spike removal in the steps view**: *Show baseline and intermediate steps* is available also when only spike
+  removal is on, and the chart shows the spectrum before and after (*Spikes removed*).
 - **SNIP is the default baseline correction method.** It is first in the list, followed by the polynomial (ModPoly)
   and arPLS.
 - **Chart type** in Visualisation is now picked from a collapsible panel with options, like *Range*. The panel

@@ -224,9 +224,10 @@ PL = {
     'Baseline corrected + smoothed': 'Po korekcie i wygładzeniu',
     'Chart appearance': 'Wygląd wykresu',
     'Remove spikes (cosmic rays)': "Usuń spike'i (promienie kosmiczne)",
-    'Spike threshold': "Próg spike'ów",
-    'In units of noise. Lower = more points treated as spikes.':
-        "W jednostkach szumu. Mniej = więcej punktów uznanych za spike'i.",
+    'Spike removal strength': "Siła usuwania spike'ów",
+    'Higher = more points treated as spikes. 1 removes only very strong spikes, 10 also small ones close to the noise.':
+        "Więcej = więcej punktów uznanych za spike'i. 1 usuwa tylko bardzo silne spike'i, 10 także małe, bliskie szumowi.",
+    'Spikes removed': "Usunięte spike'i",
     'Spike points replaced: {n}': "Zastąpione punkty spike'ów: {n}",
     'Baseline correction': 'Korekta linii bazowej',
     'Baseline method': 'Metoda linii bazowej',

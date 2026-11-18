@@ -48,8 +48,8 @@ def visualisation(df):
             steps_settings = data_customisation.processing_settings(df.columns,
                                                                     allow_each=chart_type in {'GS', 'P3D'})
             spike_note = st.empty()
-            processed = (steps_settings['baseline'] is not None or steps_settings['smoothing'] is not None
-                         or background_settings is not None)
+            processed = (steps_settings['despike'] is not None or steps_settings['baseline'] is not None
+                         or steps_settings['smoothing'] is not None or background_settings is not None)
             show_steps = processed and chart_type in {'SINGLE', 'MS'} and st.checkbox(
                 t('Show baseline and intermediate steps'), key='show_steps')
             normalization = choice('selectbox', t('Normalization'), ['none'] + processing.NORMALIZATION_METHODS,
@@ -80,12 +80,13 @@ def visualisation(df):
             settings = vis_utils.chart_settings('vis')
 
     # processing: spikes -> substrate background -> baseline -> smoothing -> normalization
+    original = df
     if steps_settings['despike']:
         df, removed = processing.remove_spikes(df, steps_settings['despike'])
         spike_note.caption(t('Spike points replaced: {n}').format(n=sum(removed.values())))
-    original = df
+    despiked = df
     df, subtraction = background.subtract(df, background_settings, steps_settings['despike'])
-    original = original.loc[df.index]  # the background may cover a shorter range
+    original, despiked = original.loc[df.index], despiked.loc[df.index]  # the background may cover a shorter range
     baselines = processing.baselines(df, *steps_settings['baseline']) if steps_settings['baseline']         else pd.DataFrame(0.0, index=df.index, columns=df.columns)
     corrected = df - baselines
     smoothed = processing.smooth(corrected, *steps_settings['smoothing']) if steps_settings['smoothing']         else corrected
@@ -110,6 +111,8 @@ def visualisation(df):
     elif processed and show_steps:
         name = df.columns[0]
         parts = {name: original[name]}
+        if steps_settings['despike']:
+            parts[t('Spikes removed')] = despiked[name]
         if subtraction is not None:
             parts[t('Substrate background')] = subtraction.scaled(name)
             parts[t('Background subtracted')] = df[name]
@@ -184,7 +187,8 @@ def build_report(plot_df, chart_type, steps_settings, normalization, peaks_table
     rep.heading(t('Processing'))
     baseline, smoothing = steps_settings['baseline'], steps_settings['smoothing']
     rep.key_values({
-        t('Remove spikes (cosmic rays)'): steps_settings['despike'] or '—',
+        t('Remove spikes (cosmic rays)'): f"{t('Spike removal strength')} {steps_settings['despike_strength']} / 10"
+        if steps_settings['despike'] else '—',
         t('Subtract substrate background'): background.describe(subtraction),
         t('Baseline correction'): f'{t(data_customisation.BASELINE_LABELS[baseline[0]])}, {baseline[1]}'
         if baseline else '—',

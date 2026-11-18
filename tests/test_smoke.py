@@ -502,6 +502,42 @@ def test_spikes_removed_peaks_kept():
     assert error[spike_area].max() < 200
 
 
+def test_spikes_3_points_wide_removed():
+    from core.processing import remove_spikes
+    x, _, _, clean, y = synthetic_spectrum()
+    y[1000:1003] += 5000  # box-shaped, 3 points wide: the 5-point median alone cannot remove it
+    y[450:453] += [800, 3000, 1200]
+    cleaned, _ = remove_spikes(pd.DataFrame({'s': y}, index=x), 10)
+    error = np.abs(cleaned['s'].to_numpy() - clean)
+    assert error[999:1004].max() < 200 and error[449:454].max() < 200
+    assert np.delete(error, list(range(999, 1004)) + list(range(449, 454))).max() == 0
+
+
+@pytest.mark.parametrize('fwhm', [3, 4, 6])
+def test_spikes_narrow_real_peak_kept(fwhm):
+    """A real peak only a few points wide (e.g. 10 cm-1 FWHM at 3.2 cm-1 per point) is not a spike"""
+    from core.processing import remove_spikes
+    x = np.arange(400, 1800, 1.0)
+    y = 500 + 5000 * np.exp(-4 * np.log(2) * ((x - 1000) / fwhm) ** 2) + np.random.default_rng(1).normal(0, 10, x.size)
+    cleaned, _ = remove_spikes(pd.DataFrame({'s': y}, index=x), 3)
+    assert np.abs(cleaned['s'].to_numpy() - y)[990:1010].max() < 0.02 * 5000
+
+
+def test_spike_strength():
+    from core.processing import spike_threshold
+    assert spike_threshold(1) == 30 and spike_threshold(10) == 3
+    assert [spike_threshold(s) for s in range(1, 11)] == sorted((spike_threshold(s) for s in range(1, 11)), reverse=True)
+
+
+def test_spikes_only_shows_steps():
+    app = new_app('Renishaw', 'visualisation')
+    app.checkbox(key='despike').check().run()
+    app.slider(key='spike_strength').set_value(10).run()
+    app.radio(key='chart_type').set_value('SINGLE').run()
+    app.checkbox(key='show_steps').check().run()
+    assert not app.exception
+
+
 @pytest.mark.parametrize('method,param,tolerance', [('modpoly', 5, 0.02), ('arpls', 1e6, 0.01), ('snip', 60, 0.05)])
 def test_baseline_methods(method, param, tolerance):
     from core.processing import baselines
