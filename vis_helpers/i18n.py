@@ -314,6 +314,20 @@ PL = {
     'Changes only the chart - RSD is always calculated from the original intensities':
         'Zmienia tylko wykres - RSD zawsze liczone jest z oryginalnych intensywności',
     'Peak range is too narrow': 'Zakres piku jest za wąski',
+    'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
+        'Test liniowości (Mandela) wymaga co najmniej 3 poziomów stężenia i 4 widm.',
+    'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':
+        'Liniowość (test Mandela): prosta wystarcza, krzywa nie pasuje istotnie lepiej (p = {p}).',
+    'Not linear (Mandel test, p = {p}): the signal flattens at high concentrations, e.g. the substrate is saturated. The straight line is then too flat and LOD too high - 2× when the highest level gives only half of the straight-line signal. Leave the highest concentrations out (clear them in the table) or use the logarithmic axis.':
+        'Zależność nieliniowa (test Mandela, p = {p}): sygnał wypłaszcza się przy wysokich stężeniach, np. podłoże jest nasycone. Prosta jest wtedy za płaska, a LOD za wysoki – 2× gdy najwyższy poziom daje tylko połowę sygnału z prostej. Pomiń najwyższe stężenia (wyczyść je w tabeli) albo użyj osi logarytmicznej.',
+    'Not linear (Mandel test, p = {p}): the signal grows faster than a straight line at high concentrations. Check the highest concentrations and the peak range, or use the logarithmic axis.':
+        'Zależność nieliniowa (test Mandela, p = {p}): sygnał rośnie szybciej niż prosta przy wysokich stężeniach. Sprawdź najwyższe stężenia i zakres piku albo użyj osi logarytmicznej.',
+    'straight line is enough':
+        'prosta wystarcza',
+    'not linear':
+        'nieliniowa',
+    'Linearity (Mandel test)':
+        'Liniowość (test Mandela)',
     'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
         'Pik przy {position} cm⁻¹ jest tylko {distance} cm⁻¹ od końca widma ({end} cm⁻¹). Linia bazowa SNIP wygina się przy końcach widma, więc wysokość piku może być błędna o dziesiątki %, np. +60 % dla piku 30 cm⁻¹ od końca. Potrzeba co najmniej {needed} cm⁻¹ (półokno {half_window} + szerokość piku {fwhm}). Wybierz mniejsze półokno albo „Prosta pod pikiem”.',
     'Results': 'Wyniki',

@@ -163,6 +163,20 @@ UK = {
     'Normalize chart': 'Нормувати графік',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Змінює лише графік — RSD завжди розраховується з початкових інтенсивностей',
     'Peak range is too narrow': 'Діапазон піка занадто вузький',
+    'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
+        'Тест лінійності (Манделя) потребує щонайменше 3 рівнів концентрації та 4 спектрів.',
+    'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':
+        'Лінійність (тест Манделя): прямої достатньо, крива не підходить істотно краще (p = {p}).',
+    'Not linear (Mandel test, p = {p}): the signal flattens at high concentrations, e.g. the substrate is saturated. The straight line is then too flat and LOD too high - 2× when the highest level gives only half of the straight-line signal. Leave the highest concentrations out (clear them in the table) or use the logarithmic axis.':
+        'Нелінійна залежність (тест Манделя, p = {p}): сигнал вирівнюється при високих концентраціях, напр. підкладка насичена. Пряма тоді надто полога, а LOD завищений – у 2× коли найвищий рівень дає лише половину сигналу прямої. Пропустіть найвищі концентрації (очистіть їх у таблиці) або використайте логарифмічну вісь.',
+    'Not linear (Mandel test, p = {p}): the signal grows faster than a straight line at high concentrations. Check the highest concentrations and the peak range, or use the logarithmic axis.':
+        'Нелінійна залежність (тест Манделя, p = {p}): сигнал зростає швидше за пряму при високих концентраціях. Перевірте найвищі концентрації та діапазон піка або використайте логарифмічну вісь.',
+    'straight line is enough':
+        'прямої достатньо',
+    'not linear':
+        'нелінійна',
+    'Linearity (Mandel test)':
+        'Лінійність (тест Манделя)',
     'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
         'Пік при {position} cm⁻¹ лише за {distance} cm⁻¹ від кінця спектра ({end} cm⁻¹). Базова лінія SNIP вигинається біля кінців, тому висота піка може бути хибною на десятки %, напр. +60 % для піка за 30 cm⁻¹ від кінця. Потрібно щонайменше {needed} cm⁻¹ (половина вікна {half_window} + ширина піка {fwhm}). Виберіть меншу половину вікна або «Пряма під піком».',
     'Results': 'Результати',

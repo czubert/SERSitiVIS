@@ -132,6 +132,53 @@ def peak_signal(df, low, high, method='height', mode='snip', half_window=SNIP_HA
     return window.max()
 
 
+# Linearity test (Mandel, ISO 8466-1) at 99 %
+LINEARITY_ALPHA = 0.01
+# SERS noise grows with the signal (constant RSD), so points are weighted by 1 / signal; below 10 % of the highest
+# signal the noise is taken as constant, otherwise blanks (signal ~0) would get huge weights
+LINEARITY_NOISE_FLOOR = 0.1
+
+
+@dataclass
+class LinearityTest:
+    p: float  # probability that the curvature is only noise
+    linear: bool  # a straight line is enough (p >= LINEARITY_ALPHA)
+    flattens: bool  # the curve bends down at high concentrations (e.g. saturated substrate)
+
+
+def mandel_test(x, y, alpha=LINEARITY_ALPHA):
+    """
+    Mandel test (ISO 8466-1): does a parabola fit significantly better than a straight line?
+    F = ((n-2)·s_line² - (n-3)·s_parabola²) / s_parabola², F distribution with 1 and n-3 degrees of freedom.
+    Example: 5 levels 1-20 µM x 3 spectra with RSD 10 %, signal at 20 µM only half of the straight-line value
+    (saturated substrate): LOD from the line is 2.1x too high, R² is still ~0.95, this test finds it in ~9 of 10 cases.
+    On straight-line data it alarms in ~1-2 % of cases.
+    :return: LinearityTest, or None with fewer than 3 levels or 4 points
+    """
+    from scipy.stats import f as f_distribution
+
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    n = len(x)
+    if n < 4 or len(np.unique(x)) < 3:
+        return None
+    weights = np.ones(n)
+    for _ in range(3):  # weights from the fitted straight line
+        line = np.polyfit(x, y, 1, w=weights)
+        fitted = np.abs(np.polyval(line, x))
+        if fitted.max() == 0:
+            break
+        weights = 1 / np.maximum(fitted, LINEARITY_NOISE_FLOOR * fitted.max())
+    parabola = np.polyfit(x, y, 2, w=weights)
+    s_line = np.sum(((y - np.polyval(line, x)) * weights) ** 2) / (n - 2)
+    s_parabola = np.sum(((y - np.polyval(parabola, x)) * weights) ** 2) / (n - 3)
+    if s_parabola <= 0:
+        p = 0.0 if s_line > 0 else 1.0
+    else:
+        f = max(((n - 2) * s_line - (n - 3) * s_parabola) / s_parabola, 0.0)
+        p = float(f_distribution.sf(f, 1, n - 3))
+    return LinearityTest(p=p, linear=p >= alpha, flattens=bool(parabola[0] < 0))
+
+
 @dataclass
 class CalibrationResult:
     slope: float
@@ -144,6 +191,7 @@ class CalibrationResult:
     log_x: bool
     lod: float  # in concentration units, NaN if it cannot be calculated
     loq: float
+    linearity: LinearityTest = None  # None when there are too few levels for the test
 
     def predict(self, concentration):
         x = np.log10(concentration) if self.log_x else np.asarray(concentration, dtype=float)
@@ -201,7 +249,7 @@ def fit_calibration(concentration, signal, log_x=False, use_blank=False):
 
     return CalibrationResult(slope=float(slope), intercept=float(intercept), r2=r2, n=int(len(x)),
                              residual_sd=residual_sd, sigma=sigma, sigma_source=source, log_x=log_x,
-                             lod=float(lod), loq=float(loq))
+                             lod=float(lod), loq=float(loq), linearity=mandel_test(x, y_fit))
 
 
 def summary_by_concentration(concentration, signal):

@@ -379,10 +379,27 @@ def test_convenient_unit():
     assert concentrations_from_names(['a_1ppm', 'b_2ppm'])[1] == 'ppm'
 
 
+@pytest.mark.parametrize('seed', range(5))
+def test_mandel_linearity(seed):
+    """Saturated substrate: signal at 20 µM only half of the straight line -> LOD 2x too high, R² still ~0.95"""
+    from core.calibration import fit_calibration, mandel_test
+    rng = np.random.default_rng(seed)
+    c = np.repeat([1, 2, 5, 10, 20.0], 3)
+    noise = 1 + rng.normal(0, 0.05, c.size)  # RSD 5 %
+    linear = mandel_test(c, 1000 * c * noise)
+    assert linear.linear
+    saturated = fit_calibration(c, 1000 * c / (1 + 0.05 * c) * noise)
+    assert not saturated.linearity.linear and saturated.linearity.flattens and saturated.r2 > 0.9
+    steeper = mandel_test(c, (1000 * c + 50 * c ** 2) * noise)
+    assert not steeper.linear and not steeper.flattens
+    assert mandel_test([1, 1, 2, 2], [1, 1.1, 2, 2.1]) is None  # 2 levels: a curve cannot be tested
+
+
 def test_calibration_page():
     app = new_app('Wasatch', 'calibration')
     assert not app.exception
     assert [m.label for m in app.metric][:3] == ['LOD', 'LOQ', 'R²']  # peak chosen automatically
+    assert any('Mandel' in c.value for c in app.caption)  # 2 levels (1 and 2 ppm): too few for the test
     app.selectbox(key='cal_unit').set_value('ppb').run()
     assert not app.exception
     app.slider(key='cal_range').set_value((990, 1110)).run()

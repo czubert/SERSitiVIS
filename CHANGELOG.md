@@ -35,6 +35,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   is 19 % higher at half window 40 than at 20, the 1075 band far from the end only 6 %. The warning says how far the
   peak is, how far it needs to be and what to do: a smaller half window or a straight line under the peak.
 
+- **Calibration & LOD: is the straight line right?** Mandel linearity test (ISO 8466-1, 99 %): does a curve fit
+  significantly better? When the substrate saturates, e.g. the signal at 20 µM is only half of the straight-line
+  value, LOD from the line is 2× too high while R² is still ~0.95 and the R² < 0.9 warning stays silent. The test
+  finds it in ~9 of 10 such calibrations (5 levels × 3 spectra, RSD 10 %) and says what to do: leave the highest
+  concentrations out or use the logarithmic axis. Points are weighted for the noise growing with the signal, so on
+  straight-line data it alarms in only ~1-2 % of cases (unweighted: 4-7 %). The result is also in the PDF report and
+  the CSV.
+
 - **Anonymous visit statistics** in Firestore, one document per day: visits, page views, language, formats of
   uploaded files, example data and PDF reports. Numbers only - no cookies, no IP addresses, no file contents.
   - **Statistics page for the SERSitive team** at `/statistics` (not in the menu, password from the secret

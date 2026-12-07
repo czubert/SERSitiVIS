@@ -163,6 +163,20 @@ DE = {
     'Normalize chart': 'Diagramm normieren',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Ändert nur das Diagramm – die RSD wird immer aus den ursprünglichen Intensitäten berechnet',
     'Peak range is too narrow': 'Der Peakbereich ist zu schmal',
+    'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
+        'Der Linearitätstest (Mandel) braucht mindestens 3 Konzentrationsstufen und 4 Spektren.',
+    'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':
+        'Linearität (Mandel-Test): eine Gerade reicht, eine Kurve passt nicht signifikant besser (p = {p}).',
+    'Not linear (Mandel test, p = {p}): the signal flattens at high concentrations, e.g. the substrate is saturated. The straight line is then too flat and LOD too high - 2× when the highest level gives only half of the straight-line signal. Leave the highest concentrations out (clear them in the table) or use the logarithmic axis.':
+        'Nicht linear (Mandel-Test, p = {p}): das Signal flacht bei hohen Konzentrationen ab, z. B. ist das Substrat gesättigt. Die Gerade ist dann zu flach und die LOD zu hoch – 2× wenn die höchste Stufe nur die Hälfte des Geradensignals liefert. Lassen Sie die höchsten Konzentrationen weg (in der Tabelle leeren) oder verwenden Sie die logarithmische Achse.',
+    'Not linear (Mandel test, p = {p}): the signal grows faster than a straight line at high concentrations. Check the highest concentrations and the peak range, or use the logarithmic axis.':
+        'Nicht linear (Mandel-Test, p = {p}): das Signal steigt bei hohen Konzentrationen schneller als eine Gerade. Prüfen Sie die höchsten Konzentrationen und den Peakbereich oder verwenden Sie die logarithmische Achse.',
+    'straight line is enough':
+        'Gerade reicht',
+    'not linear':
+        'nicht linear',
+    'Linearity (Mandel test)':
+        'Linearität (Mandel-Test)',
     'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
         'Der Peak bei {position} cm⁻¹ liegt nur {distance} cm⁻¹ vom Ende des Spektrums ({end} cm⁻¹) entfernt. Die SNIP-Basislinie biegt sich an den Enden, daher kann die Peakhöhe um zehn Prozent und mehr falsch sein, z. B. +60 % für einen Peak 30 cm⁻¹ vor dem Ende. Nötig sind mindestens {needed} cm⁻¹ (halbes Fenster {half_window} + Peakbreite {fwhm}). Wählen Sie ein kleineres halbes Fenster oder „Gerade unter dem Peak“.',
     'Results': 'Ergebnisse',

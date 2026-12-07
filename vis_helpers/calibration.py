@@ -176,6 +176,8 @@ def main(df):
             st.info(t('With a logarithmic axis LOD is calculated from blank spectra - choose them as the source of '
                       'the standard deviation.'))
 
+        linearity_message(result.linearity)
+
         c = st.columns(4)
         c[0].metric('LOD', fmt(result.lod, unit), border=True)
         c[1].metric('LOQ', fmt(result.loq, unit), border=True)
@@ -214,9 +216,11 @@ def main(df):
 
         export = pd.DataFrame({t('Spectrum'): df.columns, f'{t("Concentration")} [{unit}]': concentration.to_numpy(),
                                t('Signal'): signal.reindex(df.columns).to_numpy()})
-        results = pd.DataFrame({t('Spectrum'): ['slope', 'intercept', 'R2', 'LOD', 'LOQ', 'SD used for LOD'],
+        mandel_p = result.linearity.p if result.linearity else np.nan
+        results = pd.DataFrame({t('Spectrum'): ['slope', 'intercept', 'R2', 'LOD', 'LOQ', 'SD used for LOD',
+                                                'Mandel test p'],
                                 t('Signal'): [result.slope, result.intercept, result.r2, result.lod, result.loq,
-                                              result.sigma]})
+                                              result.sigma, mandel_p]})
         vis_utils.download_csv(pd.concat([export, results]), 'calibration.csv', t('Download results (CSV)'),
                                'cal_csv', index=False)
         vis_utils.report_button(
@@ -225,6 +229,30 @@ def main(df):
                                  summary, concentration[known], signal[known], subtraction),
             (peak_range, method, baseline_text, unit, log_x, sigma_source, tuple(concentration.fillna(-1)),
              float(df.to_numpy().sum()), background.describe(subtraction)))
+
+
+def linearity_message(linearity):
+    """Result of the Mandel test: a warning when a curve fits significantly better than the straight line"""
+    if linearity is None:
+        st.caption(t('Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.'))
+    elif linearity.linear:
+        st.caption(t('Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better '
+                     '(p = {p}).').format(p=f'{linearity.p:.2f}'))
+    elif linearity.flattens:
+        st.warning(t('Not linear (Mandel test, p = {p}): the signal flattens at high concentrations, e.g. the '
+                     'substrate is saturated. The straight line is then too flat and LOD too high - 2× when the '
+                     'highest level gives only half of the straight-line signal. Leave the highest concentrations '
+                     'out (clear them in the table) or use the logarithmic axis.').format(p=f'{linearity.p:.3f}'))
+    else:
+        st.warning(t('Not linear (Mandel test, p = {p}): the signal grows faster than a straight line at high '
+                     'concentrations. Check the highest concentrations and the peak range, or use the logarithmic '
+                     'axis.').format(p=f'{linearity.p:.3f}'))
+
+
+def linearity_text(linearity):
+    if linearity is None:
+        return '—'
+    return (t('straight line is enough') if linearity.linear else t('not linear')) + f' (p = {linearity.p:.3f})'
 
 
 def build_report(df, peak_range, method, baseline_text, unit, log_x, sigma_source, result, summary, concentration, signal,
@@ -244,7 +272,7 @@ def build_report(df, peak_range, method, baseline_text, unit, log_x, sigma_sourc
     rep.heading(t('Results'))
     x_label = f'log10(c / {unit})' if log_x else 'c'
     rep.key_values({'LOD': f'{fmt(result.lod, unit)}', 'LOQ': f'{fmt(result.loq, unit)}', 'R²': fmt(result.r2),
-                    t('Slope'): fmt(result.slope),
+                    t('Slope'): fmt(result.slope), t('Linearity (Mandel test)'): linearity_text(result.linearity),
                     'y =': f'{result.slope:.4g} · {x_label} {"+" if result.intercept >= 0 else "−"} '
                            f'{abs(result.intercept):.4g}'})
     points = summary.reset_index()
