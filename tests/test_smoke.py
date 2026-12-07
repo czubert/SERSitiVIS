@@ -4,6 +4,7 @@ Run from the project root:  python -m pytest
 """
 import glob
 import os
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -513,14 +514,47 @@ def test_spikes_3_points_wide_removed():
     assert np.delete(error, list(range(999, 1004)) + list(range(449, 454))).max() == 0
 
 
-@pytest.mark.parametrize('fwhm', [3, 4, 6])
-def test_spikes_narrow_real_peak_kept(fwhm):
-    """A real peak only a few points wide (e.g. 10 cm-1 FWHM at 3.2 cm-1 per point) is not a spike"""
+@pytest.mark.parametrize('shape', ['gauss', 'lorentz'])
+@pytest.mark.parametrize('centre', [1000, 1000.25, 1000.5])
+@pytest.mark.parametrize('fwhm', [2, 2.5, 3, 4, 6])
+def test_spikes_narrow_real_peak_kept(fwhm, centre, shape):
+    """A real peak only a few points wide (e.g. 8 cm-1 FWHM at 4 cm-1 per point) is not a spike, also when its
+    maximum falls between two points"""
     from core.processing import remove_spikes
     x = np.arange(400, 1800, 1.0)
-    y = 500 + 5000 * np.exp(-4 * np.log(2) * ((x - 1000) / fwhm) ** 2) + np.random.default_rng(1).normal(0, 10, x.size)
+    d = (x - centre) / fwhm
+    peak = np.exp(-4 * np.log(2) * d ** 2) if shape == 'gauss' else 1 / (1 + 4 * d ** 2)
+    y = 500 + 5000 * peak + np.random.default_rng(1).normal(0, 10, x.size)
     cleaned, _ = remove_spikes(pd.DataFrame({'s': y}, index=x), 3)
-    assert np.abs(cleaned['s'].to_numpy() - y)[990:1010].max() < 0.02 * 5000
+    i = int(np.argmin(np.abs(x - centre)))
+    assert np.abs(cleaned['s'].to_numpy() - y)[i - 10:i + 11].max() < 0.02 * 5000
+
+
+def test_spikes_tall_and_on_peaks_removed():
+    """Tall narrow spikes, with a little charge leaking to the neighbours, close to each other or on a peak flank"""
+    from core.processing import remove_spikes
+    x, _, _, clean, y = synthetic_spectrum()
+    spikes = {300: [600, 20000, 20000, 20000, 600],  # 3 points wide box with 3 % on each side
+              500: [8000, 0, 8000],  # two spikes 2 points apart
+              681: [30000],  # on the flank of the 1075 cm-1 peak (20000 counts, FWHM 12)
+              1150: [15000, 7000]}
+    area = []
+    for i, values in spikes.items():
+        y[i:i + len(values)] += values
+        area += list(range(i - 1, i + len(values) + 1))
+    cleaned, _ = remove_spikes(pd.DataFrame({'s': y}, index=x))
+    error = np.abs(cleaned['s'].to_numpy() - clean)
+    assert error[area].max() < 0.02 * 20000
+    assert np.delete(error, area).max() == 0
+
+
+def test_spikes_short_spectrum_no_warning():
+    from core.processing import remove_spikes
+    y = np.array([100, 103, 98, 101, 99, 3000, 102, 97, 100, 101, 99, 102], dtype=float)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        cleaned, removed = remove_spikes(pd.DataFrame({'s': y}))
+    assert cleaned['s'].max() < 110 and removed['s'] == 3
 
 
 def test_spike_strength():

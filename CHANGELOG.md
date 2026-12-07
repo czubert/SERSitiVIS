@@ -36,9 +36,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
     reports, CSV download.
 
 ### 🧪 Processing
-- **Spike removal catches spikes 3 points wide.** Before, only spikes 1-2 points wide were removed: a box-shaped
-  cosmic ray 3 points wide and 5000 counts high stayed untouched at any setting, now ~1 % of it is left. Real peaks
-  only 3 points wide (FWHM), e.g. a 10 cm⁻¹ band at 3.2 cm⁻¹ per point, are still kept.
+- **Spike removal tells spikes from narrow real peaks by their width.** A cosmic ray drops to the noise at once, a
+  real peak has tails: a spike sticks out of the noise on at most 3 points. A 5000 count peak with FWHM 2 points
+  still has ~300 counts 2 points from its top, so it is kept, while a 3-point cosmic ray of the same height has
+  nothing next to it and is removed.
+  - Real peaks 2-3 points wide (FWHM), e.g. an 8 cm⁻¹ band at 4 cm⁻¹ per point, are no longer cut. Before, they
+    lost 40-60 % of their height at any setting when their maximum fell between two points.
+  - Spikes 3 points wide are removed (before only 1-2 points): a box-shaped cosmic ray 3 points wide and 5000
+    counts high stayed untouched at any setting, now ~1 % of it is left. Also tall spikes with a little charge on
+    the neighbouring points, two spikes 2 points apart and spikes on the flank of a peak.
+  - Removed points are replaced by the signal fitted to the points around (it follows the peak flank), not by a
+    median.
+  - Spikes 4 or more points wide are not removed: in a single spectrum they look like a narrow real peak.
 - **Baseline under the peak switch above the spectrum** in RSD and EF: *SNIP* (default, the same as
   Visualisation), *Straight line under the peak* or *None (absolute height)*, with the SNIP half window next to it.
   The result is written on the chart and changes at once: *RSD = 12.3 %* on the RSD chart, *EF = 6.1e7* with the
