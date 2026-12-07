@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -107,12 +108,68 @@ def main(df):
         st.caption(t('95 % CI: the range in which the true RSD of the substrate lies. It narrows with more spectra '
                      '- a measured RSD of 10 % means 6–29 % from 5 spectra and 8–15 % from 20.'))
         vis_utils.download_csv(table, 'rsd.csv', t('Download results (CSV)'), 'rsd_csv')
-        vis_utils.report_button('rsd', lambda: build_report(df, ranges, rsd_type, baseline_text, table, subtraction),
+        comparison = compare_substrates(heights[list(heights)[-1]])
+        vis_utils.report_button('rsd', lambda: build_report(df, ranges, rsd_type, baseline_text, table, subtraction,
+                                                            comparison),
                                 (rsd_type, ranges, baseline_text, tuple(df.columns), float(df.to_numpy().sum()),
-                                 background.describe(subtraction)))
+                                 background.describe(subtraction), str(comparison)))
 
 
-def build_report(df, ranges, rsd_type, baseline_text, table, subtraction=None):
+def compare_substrates(values):
+    """
+    Section: do two substrates (groups of the chosen spectra) differ in uniformity?
+    :param values: Series, peak height (or ratio) of every spectrum, with the chosen baseline
+    :return: Dict for the report (spectra of A and B + analysis.compare_rsd result) or None
+    """
+    st.subheader(t('Compare two substrates'))
+    st.caption(t('Do two substrates (or batches) differ in uniformity, or is the difference in RSD only chance? '
+                 'Choose the spectra of each substrate.'))
+    names = list(values.index)
+    left, right = st.columns(2)
+    group_a = left.multiselect(t('Substrate A'), names, key='rsd_compare_a')
+    group_b = right.multiselect(t('Substrate B'), names, key='rsd_compare_b')
+    if set(group_a) & set(group_b):
+        st.warning(t('A spectrum cannot belong to both substrates.'))
+        return None
+    if len(group_a) < 3 or len(group_b) < 3:
+        st.caption(t('Choose at least 3 spectra for each substrate.'))
+        return None
+    result = analysis.compare_rsd(values[group_a], values[group_b])
+    if result is None:
+        st.warning(t('Some peak heights are zero or negative (no peak in the range), so the substrates cannot be '
+                     'compared. Check the peak range.'))
+        return None
+
+    rows = {}
+    for name, rsd, n in [(t('Substrate A'), result['rsd_a'], result['n_a']),
+                         (t('Substrate B'), result['rsd_b'], result['n_b'])]:
+        low, high = analysis.rsd_confidence_interval(rsd, n)
+        rows[name] = {t('Spectra'): n, 'RSD [%]': f'{100 * rsd:.1f}',
+                      f'{t("95 % CI")} [%]': f'{100 * low:.1f}–{"∞" if not np.isfinite(high) else f"{100 * high:.1f}"}'}
+    st.table(pd.DataFrame(rows).T)
+    verdict = comparison_text(result)
+    (st.success if result['different'] else st.info)(verdict)
+    st.caption(t('Levene test (Brown–Forsythe) on the logarithms of peak heights - it compares RSD, not SD, so a '
+                 'substrate with a stronger signal is not counted as less uniform.'))
+    return {'a': group_a, 'b': group_b, **result, 'text': verdict}
+
+
+def comparison_text(result):
+    p = f'{result["p"]:.3f}'
+    rsd_a, rsd_b = f'{100 * result["rsd_a"]:.1f}', f'{100 * result["rsd_b"]:.1f}'
+    if result['different']:
+        better = t('Substrate A') if result['rsd_a'] < result['rsd_b'] else t('Substrate B')
+        return t('The substrates differ in uniformity (p = {p}): {better} is more uniform, RSD {a} % vs {b} %.').format(
+            p=p, better=better, a=rsd_a, b=rsd_b)
+    text = t('No proof that the substrates differ (p = {p}): RSD {a} % vs {b} % may be chance with {n_a} and {n_b} '
+             'spectra.').format(p=p, a=rsd_a, b=rsd_b, n_a=result['n_a'], n_b=result['n_b'])
+    if result['needed'] and result['needed'] > min(result['n_a'], result['n_b']):
+        text += ' ' + t('To show such a difference you need about {n} spectra of each substrate.').format(
+            n=result['needed'])
+    return text
+
+
+def build_report(df, ranges, rsd_type, baseline_text, table, subtraction=None, comparison=None):
     from core import report
 
     rep = report.Report(t('Relative Standard Deviation (RSD)'))
@@ -126,4 +183,9 @@ def build_report(df, ranges, rsd_type, baseline_text, table, subtraction=None):
     rep.figure(report.spectra_figure(df, ranges=[(low, high, colors[name]) for name, (low, high) in ranges.items()]))
     rep.heading(t('Results'))
     rep.table(table)
+    if comparison:
+        rep.heading(t('Compare two substrates'))
+        rep.key_values({t('Substrate A'): ', '.join(map(str, comparison['a'])),
+                        t('Substrate B'): ', '.join(map(str, comparison['b']))})
+        rep.text(comparison['text'])
     return rep.to_bytes()

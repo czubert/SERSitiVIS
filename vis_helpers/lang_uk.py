@@ -163,6 +163,28 @@ UK = {
     'Normalize chart': 'Нормувати графік',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Змінює лише графік — RSD завжди розраховується з початкових інтенсивностей',
     'Peak range is too narrow': 'Діапазон піка занадто вузький',
+    'Compare two substrates':
+        'Порівняти дві підкладки',
+    'Do two substrates (or batches) differ in uniformity, or is the difference in RSD only chance? Choose the spectra of each substrate.':
+        'Чи відрізняються дві підкладки (або партії) однорідністю, чи різниця RSD лише випадкова? Виберіть спектри кожної підкладки.',
+    'Substrate A':
+        'Підкладка A',
+    'Substrate B':
+        'Підкладка B',
+    'A spectrum cannot belong to both substrates.':
+        'Спектр не може належати до обох підкладок.',
+    'Choose at least 3 spectra for each substrate.':
+        'Виберіть щонайменше 3 спектри для кожної підкладки.',
+    'Some peak heights are zero or negative (no peak in the range), so the substrates cannot be compared. Check the peak range.':
+        'Деякі висоти піка нульові або від’ємні (немає піка в діапазоні), тому підкладки не можна порівняти. Перевірте діапазон піка.',
+    'Levene test (Brown–Forsythe) on the logarithms of peak heights - it compares RSD, not SD, so a substrate with a stronger signal is not counted as less uniform.':
+        'Тест Левена (Браун–Форсайт) на логарифмах висот піків – порівнює RSD, а не SD, тож підкладка із сильнішим сигналом не вважається менш однорідною.',
+    'The substrates differ in uniformity (p = {p}): {better} is more uniform, RSD {a} % vs {b} %.':
+        'Підкладки відрізняються однорідністю (p = {p}): {better} однорідніша, RSD {a} % проти {b} %.',
+    'No proof that the substrates differ (p = {p}): RSD {a} % vs {b} % may be chance with {n_a} and {n_b} spectra.':
+        'Немає доказу, що підкладки відрізняються (p = {p}): RSD {a} % проти {b} % може бути випадковістю при {n_a} і {n_b} спектрах.',
+    'To show such a difference you need about {n} spectra of each substrate.':
+        'Щоб показати таку різницю, потрібно близько {n} спектрів кожної підкладки.',
     'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
         'Тест лінійності (Манделя) потребує щонайменше 3 рівнів концентрації та 4 спектрів.',
     'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':

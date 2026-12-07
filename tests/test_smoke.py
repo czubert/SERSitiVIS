@@ -241,6 +241,44 @@ def test_rsd_snip_half_window_changes_result():
     assert not app.exception and results[0] != results[1]
 
 
+def test_compare_rsd():
+    from core.analysis import compare_rsd
+    rng = np.random.default_rng(0)
+    # the same RSD 12 %, 3x stronger signal: not different (Levene on raw values says different in ~60 % of cases)
+    alarms = sum(compare_rsd(1000 * (1 + rng.normal(0, .12, 10)), 3000 * (1 + rng.normal(0, .12, 10)))['different']
+                 for _ in range(200))
+    assert alarms < 20
+    result = compare_rsd(1000 * (1 + rng.normal(0, .05, 30)), 1000 * (1 + rng.normal(0, .25, 30)))
+    assert result['different'] and result['rsd_a'] < result['rsd_b']
+    # 8 % vs 12 %: ~66 spectra per substrate needed, 10 % vs 20 %: ~26
+    a, b = 1 + np.array([-1, 1, -1, 1, 0]) * 0.08 * np.sqrt(5 / 4), 1 + np.array([-1, 1, -1, 1, 0]) * 0.12 * np.sqrt(5 / 4)
+    assert 60 < compare_rsd(a, b)['needed'] < 70
+    assert compare_rsd([1, 2, 3], [1, 2, -1]) is None and compare_rsd([1, 2], [1, 2, 3]) is None
+
+
+def test_rsd_page_compare_substrates():
+    """Substrate A: RSD ~1 %, substrate B: RSD ~40 % - different; the report includes the comparison"""
+    x = np.arange(900, 1300, 1.0)
+    heights = {'A1': 1000, 'A2': 1010, 'A3': 990, 'A4': 1005, 'A5': 995,
+               'B1': 500, 'B2': 1500, 'B3': 700, 'B4': 1300, 'B5': 1000}
+    files = []
+    for name, height in heights.items():
+        y = 200 + height * np.exp(-4 * np.log(2) * ((x - 1075) / 12) ** 2)
+        text = 'Raman Shift,Intensity\n' + '\n'.join(f'{a},{b:.2f}' for a, b in zip(x, y))
+        files.append((f'{name}.csv', text.encode()))
+    app = new_app(page='rsd')
+    app.session_state['_ws_files'] = files
+    app.run()
+    app.multiselect(key='rsd_compare_a').set_value([n for n in heights if n[0] == 'A']).run()
+    app.multiselect(key='rsd_compare_b').set_value([n for n in heights if n[0] == 'B']).run()
+    assert not app.exception
+    assert any('differ' in m.value and 'Substrate A' in m.value for m in app.success)
+    app.button(key='rsd_report_create').click().run()
+    assert not app.exception and app.session_state['_rsd_report'][1][:5] == b'%PDF-'
+    app.multiselect(key='rsd_compare_b').set_value(['A1', 'B1', 'B2']).run()  # one spectrum in both
+    assert any('both' in w.value for w in app.warning)
+
+
 def test_snip_edge_problem():
     """SNIP bends near the ends of the spectrum: 1590 band (FWHM 16) with the spectrum ending at 1625 -> height +60 %"""
     from core.analysis import peak_heights, snip_edge_problem

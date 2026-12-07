@@ -314,6 +314,28 @@ PL = {
     'Changes only the chart - RSD is always calculated from the original intensities':
         'Zmienia tylko wykres - RSD zawsze liczone jest z oryginalnych intensywności',
     'Peak range is too narrow': 'Zakres piku jest za wąski',
+    'Compare two substrates':
+        'Porównaj dwa podłoża',
+    'Do two substrates (or batches) differ in uniformity, or is the difference in RSD only chance? Choose the spectra of each substrate.':
+        'Czy dwa podłoża (lub partie) różnią się jednorodnością, czy różnica RSD to tylko przypadek? Wybierz widma każdego podłoża.',
+    'Substrate A':
+        'Podłoże A',
+    'Substrate B':
+        'Podłoże B',
+    'A spectrum cannot belong to both substrates.':
+        'Widmo nie może należeć do obu podłoży.',
+    'Choose at least 3 spectra for each substrate.':
+        'Wybierz co najmniej 3 widma dla każdego podłoża.',
+    'Some peak heights are zero or negative (no peak in the range), so the substrates cannot be compared. Check the peak range.':
+        'Niektóre wysokości piku są zerowe lub ujemne (brak piku w zakresie), więc nie można porównać podłoży. Sprawdź zakres piku.',
+    'Levene test (Brown–Forsythe) on the logarithms of peak heights - it compares RSD, not SD, so a substrate with a stronger signal is not counted as less uniform.':
+        'Test Levene’a (Brown–Forsythe) na logarytmach wysokości pików – porównuje RSD, nie SD, więc podłoże z silniejszym sygnałem nie wychodzi na mniej jednorodne.',
+    'The substrates differ in uniformity (p = {p}): {better} is more uniform, RSD {a} % vs {b} %.':
+        'Podłoża różnią się jednorodnością (p = {p}): {better} jest bardziej jednorodne, RSD {a} % wobec {b} %.',
+    'No proof that the substrates differ (p = {p}): RSD {a} % vs {b} % may be chance with {n_a} and {n_b} spectra.':
+        'Brak dowodu, że podłoża się różnią (p = {p}): RSD {a} % wobec {b} % może być przypadkiem przy {n_a} i {n_b} widmach.',
+    'To show such a difference you need about {n} spectra of each substrate.':
+        'Aby wykazać taką różnicę, potrzeba około {n} widm każdego podłoża.',
     'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
         'Test liniowości (Mandela) wymaga co najmniej 3 poziomów stężenia i 4 widm.',
     'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':

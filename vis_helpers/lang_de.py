@@ -163,6 +163,28 @@ DE = {
     'Normalize chart': 'Diagramm normieren',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Ändert nur das Diagramm – die RSD wird immer aus den ursprünglichen Intensitäten berechnet',
     'Peak range is too narrow': 'Der Peakbereich ist zu schmal',
+    'Compare two substrates':
+        'Zwei Substrate vergleichen',
+    'Do two substrates (or batches) differ in uniformity, or is the difference in RSD only chance? Choose the spectra of each substrate.':
+        'Unterscheiden sich zwei Substrate (oder Chargen) in der Homogenität, oder ist der RSD-Unterschied nur Zufall? Wählen Sie die Spektren jedes Substrats.',
+    'Substrate A':
+        'Substrat A',
+    'Substrate B':
+        'Substrat B',
+    'A spectrum cannot belong to both substrates.':
+        'Ein Spektrum kann nicht zu beiden Substraten gehören.',
+    'Choose at least 3 spectra for each substrate.':
+        'Wählen Sie mindestens 3 Spektren für jedes Substrat.',
+    'Some peak heights are zero or negative (no peak in the range), so the substrates cannot be compared. Check the peak range.':
+        'Einige Peakhöhen sind null oder negativ (kein Peak im Bereich), daher können die Substrate nicht verglichen werden. Prüfen Sie den Peakbereich.',
+    'Levene test (Brown–Forsythe) on the logarithms of peak heights - it compares RSD, not SD, so a substrate with a stronger signal is not counted as less uniform.':
+        'Levene-Test (Brown–Forsythe) auf den Logarithmen der Peakhöhen – er vergleicht RSD, nicht SD, daher gilt ein Substrat mit stärkerem Signal nicht als weniger homogen.',
+    'The substrates differ in uniformity (p = {p}): {better} is more uniform, RSD {a} % vs {b} %.':
+        'Die Substrate unterscheiden sich in der Homogenität (p = {p}): {better} ist homogener, RSD {a} % gegenüber {b} %.',
+    'No proof that the substrates differ (p = {p}): RSD {a} % vs {b} % may be chance with {n_a} and {n_b} spectra.':
+        'Kein Nachweis, dass sich die Substrate unterscheiden (p = {p}): RSD {a} % gegenüber {b} % kann bei {n_a} und {n_b} Spektren Zufall sein.',
+    'To show such a difference you need about {n} spectra of each substrate.':
+        'Um einen solchen Unterschied nachzuweisen, brauchen Sie etwa {n} Spektren jedes Substrats.',
     'Linearity test (Mandel) needs at least 3 concentration levels and 4 spectra.':
         'Der Linearitätstest (Mandel) braucht mindestens 3 Konzentrationsstufen und 4 Spektren.',
     'Linearity (Mandel test): a straight line is enough, a curve does not fit significantly better (p = {p}).':

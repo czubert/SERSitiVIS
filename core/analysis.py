@@ -117,6 +117,32 @@ def rsd_table(values):
     return pd.DataFrame(results)
 
 
+def compare_rsd(a, b, alpha=0.05):
+    """
+    Do two substrates differ in uniformity? Levene test (Brown-Forsythe, around the median) on log values:
+    the spread of log(intensity) is ~RSD, so substrates with different mean intensity but the same RSD are not
+    reported as different (the same test on raw values does that in ~60 % of cases with 10 spectra each).
+    Example: RSD 8 % vs 12 % with 10 spectra each is found different in only ~13 % of cases - it needs ~66 spectra
+    per substrate; 10 % vs 20 % needs ~26.
+    :param a, b: Series, one value (peak height or ratio) per spectrum, > 0
+    :return: Dict: rsd_a, rsd_b, n_a, n_b, p, different, needed (spectra per substrate to find such a difference in
+             ~4 of 5 cases), or None when there are fewer than 3 values or any value <= 0
+    """
+    from scipy.stats import levene
+
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    a, b = a[np.isfinite(a)], b[np.isfinite(b)]
+    if len(a) < 3 or len(b) < 3 or (a <= 0).any() or (b <= 0).any():
+        return None
+    p = float(levene(np.log(a), np.log(b), center='median').pvalue)
+    rsd_a, rsd_b = rsd_stats(pd.Series(a))[2], rsd_stats(pd.Series(b))[2]
+    ratio = max(rsd_a, rsd_b) / min(rsd_a, rsd_b) if min(rsd_a, rsd_b) > 0 else np.inf
+    # n = 10 / ln(ratio)^2 + 5 gives 83-86 % power for ratios 1.25-3 (simulated, normal data)
+    needed = int(np.ceil(10 / np.log(ratio) ** 2 + 5)) if 1 < ratio < np.inf else None
+    return {'rsd_a': rsd_a, 'rsd_b': rsd_b, 'n_a': len(a), 'n_b': len(b), 'p': p, 'different': p < alpha,
+            'needed': needed}
+
+
 #
 # # Enhancement Factor
 # Method: 'Enhancement Factor (EF): teoria i praktyka', IChF PAN 2020

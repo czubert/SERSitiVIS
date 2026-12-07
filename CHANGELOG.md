@@ -43,6 +43,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   straight-line data it alarms in only ~1-2 % of cases (unweighted: 4-7 %). The result is also in the PDF report and
   the CSV.
 
+- **RSD: compare two substrates.** Choose the spectra of substrate (or batch) A and B: the page shows both RSDs with
+  the 95 % confidence interval and says whether the difference is real. Levene test (Brown–Forsythe) on the
+  logarithms of peak heights, so it compares RSD, not SD: a substrate with a 3× stronger signal and the same RSD is
+  not counted as less uniform (the test on raw values says so in ~60 % of cases with 10 spectra each). When the
+  difference is not proven, it says how many spectra are needed: RSD 8 % vs 12 % needs ~66 spectra of each
+  substrate, 10 % vs 20 % ~26 - with 10 spectra each the 8 % vs 12 % difference shows up in only ~13 % of cases.
+  The comparison is also in the PDF report.
+
 - **Anonymous visit statistics** in Firestore, one document per day: visits, page views, language, formats of
   uploaded files, example data and PDF reports. Numbers only - no cookies, no IP addresses, no file contents.
   - **Statistics page for the SERSitive team** at `/statistics` (not in the menu, password from the secret
