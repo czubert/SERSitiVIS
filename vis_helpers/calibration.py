@@ -100,6 +100,7 @@ def main(df):
         zoom_settings['titles']['title'] = t('Peak - measured signal')
         zoom.update_layout(height=330, showlegend=False)
         vis_utils.show_chart(zoom, zoom_settings, lines=False)
+        vis_utils.snip_edge_warning(df, peak_range, mode, half_window)
 
     # # Step 2 - concentrations
     st.subheader(f'2. {t("Concentrations")}')

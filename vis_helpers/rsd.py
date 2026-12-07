@@ -94,6 +94,9 @@ def main(df):
         if not measurable:
             st.warning(t('Peak range is too narrow'))
             return
+        for name, peak_range in ranges.items():
+            vis_utils.snip_edge_warning(df, peak_range, mode, half_window,
+                                        prefix=f'{t(name)}: ' if len(ranges) > 1 else '')
 
     table.index = [t(i) for i in table.index]
     table.columns = [t(c) for c in table.columns]

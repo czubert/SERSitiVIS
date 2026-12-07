@@ -28,6 +28,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   least 3 × 3 points. Two maps with the same RSD of 15 % differ: scattered weak points are noise, a weaker edge or
   patch points to the production process.
 
+- **Warning when the peak is too close to the end of the spectrum** for the SNIP baseline, in RSD, EF, Calibration &
+  LOD and the uniformity map. SNIP bends near the ends of the spectrum, so the peak comes out too high: a band at
+  1590 cm⁻¹ (FWHM 16) with the spectrum ending at 1625 cm⁻¹ is ~60 % too high at half window 40. The peak centre
+  needs half window + peak width from the end, here 56 cm⁻¹. In the Renishaw example (ends at 1633 cm⁻¹) the 1590 band
+  is 19 % higher at half window 40 than at 20, the 1075 band far from the end only 6 %. The warning says how far the
+  peak is, how far it needs to be and what to do: a smaller half window or a straight line under the peak.
+
 - **Anonymous visit statistics** in Firestore, one document per day: visits, page views, language, formats of
   uploaded files, example data and PDF reports. Numbers only - no cookies, no IP addresses, no file contents.
   - **Statistics page for the SERSitive team** at `/statistics` (not in the menu, password from the secret

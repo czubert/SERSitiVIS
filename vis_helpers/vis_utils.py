@@ -112,6 +112,22 @@ def rsd_interval(rsd, n):
     return f'{t("95 % CI")} {100 * low:.1f}–{"∞" if not np.isfinite(high) else f"{100 * high:.1f}"} %'
 
 
+def snip_edge_warning(df, peak_range, mode, half_window, prefix=''):
+    """Warning when the peak is too close to the end of the spectrum for the SNIP baseline (see snip_edge_problem)"""
+    from core.analysis import snip_edge_problem
+
+    problem = snip_edge_problem(df, *peak_range, mode, half_window)
+    if problem:
+        st.warning(prefix + t('The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum '
+                              '({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong '
+                              'by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} '
+                              'cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window '
+                              'or Straight line under the peak.').format(
+            position=f'{problem["position"]:.0f}', distance=f'{problem["distance"]:.0f}',
+            end=f'{problem["end"]:.0f}', needed=f'{problem["needed"]:.0f}', half_window=half_window,
+            fwhm=f'{problem["fwhm"]:.0f}'), icon=':material/warning:')
+
+
 def chart_note(fig, text):
     """Result written in the top left corner of the chart, on a background so the spectra do not cover it"""
     background, border = ('rgba(42, 51, 64, 0.9)', '#3A4452') if is_dark() else ('rgba(255, 255, 255, 0.9)', '#C9D3DE')

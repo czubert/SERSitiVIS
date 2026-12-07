@@ -314,6 +314,8 @@ PL = {
     'Changes only the chart - RSD is always calculated from the original intensities':
         'Zmienia tylko wykres - RSD zawsze liczone jest z oryginalnych intensywności',
     'Peak range is too narrow': 'Zakres piku jest za wąski',
+    'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
+        'Pik przy {position} cm⁻¹ jest tylko {distance} cm⁻¹ od końca widma ({end} cm⁻¹). Linia bazowa SNIP wygina się przy końcach widma, więc wysokość piku może być błędna o dziesiątki %, np. +60 % dla piku 30 cm⁻¹ od końca. Potrzeba co najmniej {needed} cm⁻¹ (półokno {half_window} + szerokość piku {fwhm}). Wybierz mniejsze półokno albo „Prosta pod pikiem”.',
     'Results': 'Wyniki',
     'Decimal places': 'Miejsca po przecinku',
     'RAW data': 'Surowe dane',

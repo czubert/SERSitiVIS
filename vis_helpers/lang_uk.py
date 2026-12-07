@@ -163,6 +163,8 @@ UK = {
     'Normalize chart': 'Нормувати графік',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Змінює лише графік — RSD завжди розраховується з початкових інтенсивностей',
     'Peak range is too narrow': 'Діапазон піка занадто вузький',
+    'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
+        'Пік при {position} cm⁻¹ лише за {distance} cm⁻¹ від кінця спектра ({end} cm⁻¹). Базова лінія SNIP вигинається біля кінців, тому висота піка може бути хибною на десятки %, напр. +60 % для піка за 30 cm⁻¹ від кінця. Потрібно щонайменше {needed} cm⁻¹ (половина вікна {half_window} + ширина піка {fwhm}). Виберіть меншу половину вікна або «Пряма під піком».',
     'Results': 'Результати',
     'Decimal places': 'Знаків після коми',
     'RAW data': 'Сирі дані',

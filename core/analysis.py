@@ -36,6 +36,39 @@ def peak_window(df, low, high, mode='snip', half_window=SNIP_HALF_WINDOW):
     return window, window * 0.0
 
 
+def snip_edge_problem(df, low, high, mode='snip', half_window=SNIP_HALF_WINDOW):
+    """
+    SNIP baseline is not reliable near the ends of the spectrum: it bends there and the peak height comes out wrong.
+    Example: p-MBA band at 1590 cm-1 (FWHM 16), half window 40, spectrum ending at 1620-1630 cm-1 -> height +60-70 %,
+    ending at 1640 -> +10 %. It is right (< 3 %) when the peak centre is >= half window + FWHM from the end.
+    Checked on the mean spectrum.
+    :return: None if fine, else Dict: position and fwhm of the peak, distance to the end, end, needed distance [cm-1]
+    """
+    if mode != 'snip':
+        return None
+    mean = df.mean(axis=1).dropna().to_frame()
+    window, base = peak_window(mean, low, high, mode, half_window)
+    if len(window) < 3:
+        return None
+    corrected = (window - base).iloc[:, 0]
+    x = corrected.index.to_numpy(dtype=float)
+    top = int(np.argmax(corrected.to_numpy()))
+    above = corrected.to_numpy() >= corrected.iloc[top] / 2
+    left, right = top, top
+    while left > 0 and above[left - 1]:
+        left -= 1
+    while right < len(x) - 1 and above[right + 1]:
+        right += 1
+    fwhm = x[right] - x[left]
+    position = x[top]
+    first, last = float(mean.index.min()), float(mean.index.max())
+    distance, end = min((position - first, first), (last - position, last))
+    needed = half_window + fwhm
+    if distance >= needed:
+        return None
+    return {'position': position, 'fwhm': fwhm, 'distance': distance, 'end': end, 'needed': needed}
+
+
 def peak_heights(df, peak1, peak2=None, mode='snip', half_window=SNIP_HALF_WINDOW):
     """
     Peak height above the baseline in every spectrum (or the peak1 / peak2 ratio)

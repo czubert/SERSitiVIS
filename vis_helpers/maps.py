@@ -96,6 +96,8 @@ def main(df):
     if len(processing.trim(df, *peak_range)) < 3:
         st.warning(t('Peak range is too narrow'))
         return
+    with chart_col:
+        vis_utils.snip_edge_warning(df, peak_range, mode, half_window)
     values = map_values(df, tuple(peak_range), method, mode, half_window)
     stats = maps.uniformity(values)
     moran = maps.morans_i(values, coords)

@@ -436,7 +436,9 @@ def intensities_from_spectra(df, ef_of):
                                  vis_utils.range_from_selection(c, r, lo, hi))
             if peak is None:
                 st.warning(t('Selected peak range is empty'))
-            elif peak['n'] > 1:
+                continue
+            vis_utils.snip_edge_warning(spectra_df, ranges[name], mode, half_window)
+            if peak['n'] > 1:
                 st.caption(t('Average of {n} spectra. Peak intensity SD: {sd} (RSD {rsd} %)').format(
                     n=peak['n'], sd=f'{peak["sd"]:.0f}', rsd=f'{100 * peak["rsd"]:.1f}'))
     if ef is None:

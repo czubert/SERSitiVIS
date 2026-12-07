@@ -163,6 +163,8 @@ DE = {
     'Normalize chart': 'Diagramm normieren',
     'Changes only the chart - RSD is always calculated from the original intensities': 'Ändert nur das Diagramm – die RSD wird immer aus den ursprünglichen Intensitäten berechnet',
     'Peak range is too narrow': 'Der Peakbereich ist zu schmal',
+    'The peak at {position} cm⁻¹ is only {distance} cm⁻¹ from the end of the spectrum ({end} cm⁻¹). The SNIP baseline bends near the ends, so the peak height can be wrong by tens of %, e.g. +60 % for a peak 30 cm⁻¹ from the end. It needs at least {needed} cm⁻¹ (half window {half_window} + peak width {fwhm}). Choose a smaller half window or Straight line under the peak.':
+        'Der Peak bei {position} cm⁻¹ liegt nur {distance} cm⁻¹ vom Ende des Spektrums ({end} cm⁻¹) entfernt. Die SNIP-Basislinie biegt sich an den Enden, daher kann die Peakhöhe um zehn Prozent und mehr falsch sein, z. B. +60 % für einen Peak 30 cm⁻¹ vor dem Ende. Nötig sind mindestens {needed} cm⁻¹ (halbes Fenster {half_window} + Peakbreite {fwhm}). Wählen Sie ein kleineres halbes Fenster oder „Gerade unter dem Peak“.',
     'Results': 'Ergebnisse',
     'Decimal places': 'Dezimalstellen',
     'RAW data': 'Rohdaten',

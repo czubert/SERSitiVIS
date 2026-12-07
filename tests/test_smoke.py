@@ -241,6 +241,36 @@ def test_rsd_snip_half_window_changes_result():
     assert not app.exception and results[0] != results[1]
 
 
+def test_snip_edge_problem():
+    """SNIP bends near the ends of the spectrum: 1590 band (FWHM 16) with the spectrum ending at 1625 -> height +60 %"""
+    from core.analysis import peak_heights, snip_edge_problem
+    x = np.arange(400, 1800, 1.0)
+    y = 3000 + 2 * x + 10000 * np.exp(-4 * np.log(2) * ((x - 1590) / 16) ** 2)
+    full = pd.DataFrame({'s': y}, index=x)
+    near, far = full[full.index <= 1625], full[full.index <= 1700]
+    assert abs(peak_heights(near, (1570, 1610)).iloc[0] / 10000 - 1) > 0.3  # the problem warned about
+    problem = snip_edge_problem(near, 1570, 1610, 'snip', 40)
+    # needed = half window + FWHM; the bent baseline makes the peak look wider (27 instead of 16) - on the safe side
+    assert problem and problem['end'] == 1625 and problem['distance'] == 35 and problem['needed'] > 56
+    assert abs(peak_heights(far, (1570, 1610)).iloc[0] / 10000 - 1) < 0.03
+    assert snip_edge_problem(far, 1570, 1610, 'snip', 40) is None
+    assert snip_edge_problem(near, 1570, 1610, 'line', 40) is None
+    assert snip_edge_problem(full[full.index >= 1560], 1570, 1610, 'snip', 40)  # the start of the spectrum too
+
+
+def test_snip_edge_warning_on_rsd_page():
+    """Renishaw example ends at 1633 cm-1: its strongest band at 1590 is too close for half window 40, fine for 20
+    (half window 40 instead of 20 makes this band 19 % higher, the 1075 band far from the end only 6 %)"""
+    app = new_app('Renishaw', 'rsd')
+    app.slider(key='rsd_Peak 1_range').set_value((1570, 1610)).run()
+    assert any('1633' in w.value for w in app.warning)
+    app.slider(key='rsd_Peak 1_range').set_value((1060, 1090)).run()
+    assert not app.warning
+    app.slider(key='rsd_Peak 1_range').set_value((1570, 1610)).run()
+    app.slider(key='rsd_half_window').set_value(20).run()
+    assert not app.warning and not app.exception
+
+
 def test_default_snip_half_window_measures_peak_heights():
     """Default half window measures p-MBA-like bands (FWHM 16-20 cm-1) on strong fluorescence within 7 %"""
     from core.processing import baselines, trim
